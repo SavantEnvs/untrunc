@@ -1,0 +1,20 @@
+# Mayhem target `rsv` — Sony RSV repair (-rsv-ben, src/rsv.cpp) of the fuzzed file against mayhem/ref/pcm.mov
+# (avc1 + twos PCM audio: repairRsvBen only maps twos/sowt/ipcm audio tracks). Seeds are synthetic
+# RSV layouts built from pcm.mov's own samples: per GOP, rtmd packets (00 1c 01 00 .. f0 01 00 10)
+# at a fixed spacing, then AUD-delimited avc1 frames, then one PCM audio chunk.
+#
+# File-input target on the sanitized CLI /mayhem/untrunc-fuzz (ASan+UBSan, halting; see
+# mayhem/build.sh). Bare @@, no filepath:/cwd:. -n: never prompt. No -fa: untrunc's own failed
+# asserts (assertt, src/common.h) keep their default abort() so Mayhem reports them as crashes;
+# -fa would turn them into a silent exit(1). Any output file goes to /tmp.
+project: savantenvs/untrunc
+target: rsv
+
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/rsv/testsuite
+
+cmds:
+  # mayhem-lint: ok-image-path (the reference under /mayhem/mayhem/ref/ is an input, only read)
+  - cmd: /mayhem/untrunc-fuzz -n -rsv-ben -dst /tmp/untrunc_rsv_fixed.mp4 /mayhem/mayhem/ref/pcm.mov @@
+    timeout: 10

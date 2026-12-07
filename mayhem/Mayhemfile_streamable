@@ -1,0 +1,16 @@
+# Mayhem target `streamable` — make the fuzzed file streamable (-ms): parseOk + findMdat + saveVideo re-mux (Track::writeToAtoms, saveChunkOffsets, Atom::write) on its own tables. The output <input>_streamable.mp4 lands beside the staged input.
+#
+# File-input target on the sanitized CLI /mayhem/untrunc-fuzz (ASan+UBSan, halting; see
+# mayhem/build.sh). Bare @@, no filepath:/cwd:. -n: never prompt. No -fa: untrunc's own failed
+# asserts (assertt, src/common.h) keep their default abort() so Mayhem reports them as crashes;
+# -fa would turn them into a silent exit(1). Any output file goes to /tmp.
+project: savantenvs/untrunc
+target: streamable
+
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/streamable/testsuite
+
+cmds:
+  - cmd: /mayhem/untrunc-fuzz -n -ms @@
+    timeout: 10

@@ -1,0 +1,16 @@
+# Mayhem target `analyze` — parse the fuzzed file as the healthy reference and analyze every sample with the codec matchers (-a): Atom::parse, Mp4::parseOk, Track::parseOk tables, FFmpeg demux, Codec matchers.
+#
+# File-input target on the sanitized CLI /mayhem/untrunc-fuzz (ASan+UBSan, halting; see
+# mayhem/build.sh). Bare @@, no filepath:/cwd:. -n: never prompt. No -fa: untrunc's own failed
+# asserts (assertt, src/common.h) keep their default abort() so Mayhem reports them as crashes;
+# -fa would turn them into a silent exit(1). Any output file goes to /tmp.
+project: savantenvs/untrunc
+target: analyze
+
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/analyze/testsuite
+
+cmds:
+  - cmd: /mayhem/untrunc-fuzz -n -a @@
+    timeout: 10

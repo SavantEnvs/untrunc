@@ -1,0 +1,17 @@
+# Mayhem target `repair-dyn` — repair the fuzzed truncated MOV against mayhem/ref/pcm.mov (avc1+twos) with dynamic chunk statistics (-dyn): genDynStats/dyn_patterns_, chunk prediction, mutual patterns.
+#
+# File-input target on the sanitized CLI /mayhem/untrunc-fuzz (ASan+UBSan, halting; see
+# mayhem/build.sh). Bare @@, no filepath:/cwd:. -n: never prompt. No -fa: untrunc's own failed
+# asserts (assertt, src/common.h) keep their default abort() so Mayhem reports them as crashes;
+# -fa would turn them into a silent exit(1). Any output file goes to /tmp.
+project: savantenvs/untrunc
+target: repair-dyn
+
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/repair-dyn/testsuite
+
+cmds:
+  # mayhem-lint: ok-image-path (the reference under /mayhem/mayhem/ref/ is an input, only read)
+  - cmd: /mayhem/untrunc-fuzz -n -dyn -s -dst /tmp/untrunc_dyn_fixed.mov /mayhem/mayhem/ref/pcm.mov @@
+    timeout: 10

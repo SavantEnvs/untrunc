@@ -1,0 +1,16 @@
+# Mayhem target `listm` — list every moov/mdat with the raw atom scanner (-lsm, Mp4::listm): AllAtomsIn + Track chunk offsets without parseOk's sanity checks, no FFmpeg open.
+#
+# File-input target on the sanitized CLI /mayhem/untrunc-fuzz (ASan+UBSan, halting; see
+# mayhem/build.sh). Bare @@, no filepath:/cwd:. -n: never prompt. No -fa: untrunc's own failed
+# asserts (assertt, src/common.h) keep their default abort() so Mayhem reports them as crashes;
+# -fa would turn them into a silent exit(1). Any output file goes to /tmp.
+project: savantenvs/untrunc
+target: listm
+
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/listm/testsuite
+
+cmds:
+  - cmd: /mayhem/untrunc-fuzz -lsm @@
+    timeout: 10

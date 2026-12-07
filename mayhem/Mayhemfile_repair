@@ -1,0 +1,17 @@
+# Mayhem target `repair` — repair a corrupt/truncated MP4 (the fuzzed file) against the bundled healthy reference mayhem/ref/ok.mp4 (avc1+mp4a), skipping unknown bytes (-s): Mp4::repair, chkOffset, addToExclude, codec matchers, saveVideo.
+#
+# File-input target on the sanitized CLI /mayhem/untrunc-fuzz (ASan+UBSan, halting; see
+# mayhem/build.sh). Bare @@, no filepath:/cwd:. -n: never prompt. No -fa: untrunc's own failed
+# asserts (assertt, src/common.h) keep their default abort() so Mayhem reports them as crashes;
+# -fa would turn them into a silent exit(1). Any output file goes to /tmp.
+project: savantenvs/untrunc
+target: repair
+
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/repair/testsuite
+
+cmds:
+  # mayhem-lint: ok-image-path (the reference under /mayhem/mayhem/ref/ is an input, only read)
+  - cmd: /mayhem/untrunc-fuzz -n -s -dst /tmp/untrunc_repair_fixed.mp4 /mayhem/mayhem/ref/ok.mp4 @@
+    timeout: 10
